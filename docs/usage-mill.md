@@ -5,7 +5,7 @@ design and serves the UI. It is one integration over the same viewer the
 [standalone app](usage-standalone.md) drives; [Using the UI](usage-ui.md) shows
 how to move around its schematic.
 
-Needs Chisel 7.16 or newer. Tested against Chisel 7.16.0 and Mill 1.1.6, the
+Needs Chisel 7.16 or newer. Tested against Chisel 7.16.0 and Mill 1.4.1, the
 Mill the plugin is built against.
 
 ## One-time: publish to your local Maven cache
@@ -29,7 +29,7 @@ git checkout v<version>          # a tag from the releases page
 Use the version you published (`<version>` below):
 
 ```scala
-//| mill-version: 1.1.6
+//| mill-version: 1.4.1
 //| mvnDeps:
 //|   - io.socle::mill-socle::<version>
 
