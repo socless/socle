@@ -9,8 +9,12 @@ and [tags](https://github.com/socless/socle/tags) pages.
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-12
+
 ### Changed
 
+- Build: Mill 1.4.1 (was 1.1.6) and Scala 3.9.0 for the Mill plugin. `mill-socle` needs Mill 1.4
+  or newer: older Mills cannot read its Scala 3.9 classes.
 - View mode: a logic block meets a bundle or Vec port the way the Scala code declares it: one pin
   per declared port, typed as it (`io.in: Vec[DecoupledIO, 3]`), and one bus wire to it, not one
   pin and one ground wire per field with the Vec's elements merged onto it. The module keeps every
@@ -80,6 +84,9 @@ and [tags](https://github.com/socless/socle/tags) pages.
   `No waveform found (is waves support enabled? ...)`. The message quotes the failure's first
   line (firtool's `error:` line, which names the Scala line, or the exception) and names
   `sim.log`.
+- Language server: a project on Mill 1.4 works again. Mill 1.4 prints a PathRef with two hashes and
+  a placeholder root (`$WORKSPACE`, `$MILL_OUT`, `$COURSIER`, `$HOME`) instead of an absolute path,
+  which the server took for a wrong path; both forms are read.
 
 ## [0.30.0] - 2026-11-14
 
