@@ -141,8 +141,8 @@ unchanged: it never sets a fold group, and its logic stays as individual nodes.
   warnings banner instead of as a silently missing wire. If you hit a parse gap,
   please open an issue with the `.fir` (capture it with `Launcher --chirrtl-out`) -
   it becomes a new row in the matrix.
-- **Mill** - tested on 1.1.6 (use `>= 1.1, <= 1.1.6`). If
-  `mvn"com.lihaoyi::mill-libs:1.1.6"` doesn't resolve in your environment, swap to
+- **Mill** - tested on 1.4.1 (use `>= 1.4, <= 1.4.1`; Scala 3.9 TASTy, so older Mills do not load it). If
+  `mvn"com.lihaoyi::mill-libs:1.4.1"` doesn't resolve in your environment, swap to
   the specific submodule (e.g. `mill-scalalib`) - the trait only uses
   `ScalaModule` + `Dep`.
 - **`gates`** is `None` in the emitted JSON - elaboration alone can't know that.

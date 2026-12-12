@@ -10,7 +10,7 @@ object MillBridgeTest extends TestSuite {
   private val repoRoot = os.Path(sys.props("socle.root"))
 
   private val buildMill =
-    """//| mill-version: 1.1.6
+    """//| mill-version: 1.4.1
       |import mill.*, scalalib.*
       |
       |object lib extends ScalaModule {
@@ -158,6 +158,26 @@ object MillBridgeTest extends TestSuite {
       assert(fork.env.get("MILL_TEST_RESOURCE_DIR") == Some((proj / "lib" / "test" / "resources").toString))
       assert(fork.workingDir.isEmpty) // testSandboxWorkingDir (default true): a fresh dir, like Mill's sandbox
       assert(fork.javaHome.isEmpty)   // no jvmId: the server's JVM
+    }
+    test("Mill 1.4 PathRefs: two hashes, placeholder roots") {
+      val dir = os.temp.dir(prefix = "socle-mill14-")
+      try {
+        os.write.over(dir / "build.mill", "// fake\n")
+        val b = new MillBridge(dir, fakeMill(dir,
+          s"""q="$$*"
+             |case "$$q" in
+             |  *"resolve __.test.sources") echo t.sources ;;
+             |  *"show t.sources") echo '["ref:v0:61a09111:743fab65:$$WORKSPACE/t/src"]' ;;
+             |  *"show t.runClasspath") echo '["ref:v0:d2a03bf8:5e3b3cd7:$$MILL_OUT/t/compile.dest/classes","qref:v1:56add129::$$COURSIER/https/x/a.jar"]' ;;
+             |  *) echo "unexpected: $$q" >&2; exit 2 ;;
+             |esac
+             |""".stripMargin))
+        val file = dir / "t" / "src" / "ASpec.scala"
+        assert(b.testModuleFor(file) == Some("t"))
+        val cp = b.testClasspath(file).getOrElse(throw new java.lang.AssertionError("expected Right"))
+        val coursier = MillBridge.placeholders(dir).toMap.apply("$COURSIER")
+        assert(cp == Seq(dir / "out" / "t" / "compile.dest" / "classes", coursier / "https" / "x" / "a.jar"))
+      } finally os.remove.all(dir)
     }
     test("fork settings: no sandbox runs in forkWorkingDir, allForkEnv as is, pinned JDK") {
       val dir = os.temp.dir(prefix = "socle-fakefork-")

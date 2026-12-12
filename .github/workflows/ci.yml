@@ -275,7 +275,21 @@ jobs:
       - name: Standalone server smoke
         run: |
           ./mill show example.runClasspath > /tmp/rc.json
-          cp=$(python3 -c "import json; print(':'.join(p.split(':',3)[-1] if p.startswith('ref:') else p for p in json.load(open('/tmp/rc.json'))))")
+          cp=$(python3 - <<'PY'
+          import json, os, re
+          # Mill 1.4 shows a PathRef as ref:v0:<hash>:<hash>:<root>/<path> (qref:v1:<hash>::...), the
+          # root a placeholder; a Mill 1.1 one has a single hash and an absolute path.
+          roots = {'$WORKSPACE': os.getcwd(), '$MILL_OUT': os.getcwd() + '/out',
+                   '$COURSIER': os.path.expanduser('~/.cache/coursier/v1'), '$HOME': os.path.expanduser('~')}
+          def path(p):
+              p = re.sub(r'^q?ref:v\d+:[0-9a-f]*(:[0-9a-f]*)?:(?=[/$])', '', p)
+              for k, v in roots.items():
+                  if p == k or p.startswith(k + '/'):
+                      return v + p[len(k):]
+              return p
+          print(':'.join(path(p) for p in json.load(open('/tmp/rc.json'))))
+          PY
+          )
           java -cp "$cp" socle.cli.Launcher serve --port 8923 --no-open >/tmp/serve115.log 2>&1 &
           pid=$!
           trap "kill $pid 2>/dev/null || true" EXIT

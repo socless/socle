@@ -1,6 +1,6 @@
-//| mill-version: 1.1.6
+//| mill-version: 1.4.1
 //
-// Socle build - Mill 1.1.6.
+// Socle build - Mill 1.4.1.
 //
 // Two artifacts get published:
 //   io.socle::socle::<v>        - runtime library (Scala 2.13 / Chisel)
@@ -27,9 +27,9 @@ import mill.scalajslib.api.{JsEnvConfig, ModuleKind}
 
 object V {
   val scala       = "2.13.16"
-  val scala3Mill  = "3.8.2"          // Mill 1.1.x runs on Scala 3
+  val scala3Mill  = "3.9.0"          // Mill 1.4.x runs on Scala 3.9
   val chisel      = "7.16.0"
-  val mill        = "1.1.6"
+  val mill        = "1.4.1"
   val upickle     = "4.0.2"
   val osLib       = "0.11.4"
   val utest       = "0.8.5"

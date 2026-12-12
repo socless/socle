@@ -79,8 +79,16 @@ final class MillBridge(
       .map(p => p -> os.mtime(p))
       .sorted
 
-  /** `ref:v0:<hash>:<path>` / `qref:v1:<hash>:<path>` (a Mill PathRef) to a path. */
-  private def refPath(s: String): os.Path = os.Path(s.replaceFirst("^q?ref:v\\d+:[0-9a-f]+:", ""))
+  /** A Mill PathRef to a path: `ref:v0:<hash>:<path>` / `qref:v1:<hash>:<path>`
+    * (Mill 1.1), or, from Mill 1.4, `ref:v0:<quick>:<full>:<path>` / `qref:v1:<hash>::<path>`
+    * with the path's root as a placeholder: `$WORKSPACE`, `$MILL_OUT`, `$COURSIER`
+    * or `$HOME`. */
+  private def refPath(s: String): os.Path = {
+    val raw = s.replaceFirst("^q?ref:v\\d+:[0-9a-f]*(:[0-9a-f]*)?:(?=[/$])", "")
+    os.Path(MillBridge.placeholders(root).foldLeft(raw) { case (p, (name, dir)) =>
+      if (p == name || p.startsWith(name + "/")) dir.toString + p.stripPrefix(name) else p
+    })
+  }
 
   private def discover(): Either[String, SourceMap] = mill("resolve", "__.test.sources").flatMap { resolved =>
     if (resolved.exit != 0)
@@ -200,6 +208,21 @@ final class MillBridge(
 }
 
 object MillBridge {
+  /** The roots Mill 1.4 writes as a placeholder in the PathRefs it shows. */
+  def placeholders(root: os.Path): Seq[(String, os.Path)] = {
+    val home = os.Path(sys.props("user.home"))
+    val coursier = sys.env.get("COURSIER_CACHE").filter(_.nonEmpty).map(os.Path(_)).getOrElse {
+      if (sys.props.get("os.name").exists(_.startsWith("Mac"))) home / "Library" / "Caches" / "Coursier" / "v1"
+      else sys.env.get("XDG_CACHE_HOME").filter(_.nonEmpty).map(os.Path(_)).getOrElse(home / ".cache") / "coursier" / "v1"
+    }
+    Seq(
+      "$WORKSPACE" -> root,
+      "$MILL_OUT"  -> sys.env.get("MILL_OUTPUT_DIR").filter(_.nonEmpty).map(os.Path(_, root)).getOrElse(root / "out"),
+      "$COURSIER"  -> coursier,
+      "$HOME"      -> home,
+    )
+  }
+
   /** The nearest ancestor of `from` (or `from` itself) holding a `build.mill`. */
   def findRoot(from: os.Path): Option[os.Path] =
     Iterator.iterate(from)(_ / os.up).takeWhile(_ != os.root)

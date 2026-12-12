@@ -8,7 +8,7 @@ import mill.scalalib._
   *
   * Minimum `build.mill`:
   * {{{
-  *   //| mill-version: 1.1.6
+  *   //| mill-version: 1.4.1
   *   //| mvnDeps: ["io.socle::mill-socle:0.1.0-SNAPSHOT"]
   *
   *   import mill._, scalalib._

@@ -192,7 +192,7 @@ Key dependencies to watch for updates:
 | Dependency | Current version | Location in `build.mill` |
 |------------|-----------------|--------------------------|
 | Chisel     | 7.16.0          | `V.chisel`               |
-| Mill       | 1.1.6           | `V.mill`                 |
+| Mill       | 1.4.1           | `V.mill`                 |
 | upickle    | 4.0.2           | `V.upickle`              |
 | os-lib     | 0.11.4          | `V.osLib`                |
 | ELK        | 0.9.1           | `V.elk`                  |

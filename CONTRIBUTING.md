@@ -14,7 +14,7 @@ Socle is licensed under the AGPL-3.0 and also offered under commercial licences
 | Tool | Version |
 |------|---------|
 | JDK | 21 (what CI uses; the language server needs 21 or newer) |
-| Mill | 1.1.6 (pinned in `build.mill`) |
+| Mill | 1.4.1 (pinned in `build.mill`) |
 
 The included `./mill` wrapper script downloads Mill automatically on first run.
 Scala versions (2.13.16 for the runtime library, 3.8.2 for the Mill plugin) are
